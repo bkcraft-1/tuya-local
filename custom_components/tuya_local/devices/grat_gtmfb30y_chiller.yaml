@@ -1,0 +1,64 @@
+# Cool-only (R410a) cold plunge chiller. The dps are the same as the Poolex
+# heat pump configs, but the unit only cools, and cold plunge targets are
+# below the 8C minimum used by those configs.
+# Do not poll this unit faster than every 10 seconds: the Wi-Fi module reboots
+# if polled faster than about every 8 seconds.
+name: Cold plunge chiller
+products:
+  - id: gtkic4bwx8ax0bve
+    manufacturer: GRAT
+    model: GTMF-B30Y ChillerPro
+entities:
+  - entity: climate
+    translation_only_key: pool_heatpump
+    dps:
+      - id: 1
+        type: boolean
+        name: hvac_mode
+        mapping:
+          - dps_val: false
+            value: "off"
+          - dps_val: true
+            value: cool
+      - id: 2
+        type: integer
+        name: temperature
+        unit: C
+        range:
+          min: 2
+          max: 16
+      - id: 3
+        type: integer
+        name: current_temperature
+      - id: 4
+        type: string
+        name: mode
+        hidden: true
+        optional: true
+  - entity: binary_sensor
+    translation_key: water_flow
+    category: diagnostic
+    dps:
+      - id: 13
+        type: bitfield
+        name: sensor
+        mapping:
+          - dps_val: 256
+            value: false
+          - value: true
+  - entity: binary_sensor
+    class: problem
+    category: diagnostic
+    dps:
+      - id: 13
+        type: bitfield
+        name: sensor
+        mapping:
+          - dps_val: 0
+            value: false
+          - dps_val: 256
+            value: false
+          - value: true
+      - id: 13
+        type: bitfield
+        name: fault_code
